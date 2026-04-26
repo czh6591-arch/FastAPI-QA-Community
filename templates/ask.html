@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}发布问题 - 在线问答社区{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="card">
+        <h2 style="margin-bottom: 30px;">发布问题</h2>
+        
+        {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="/ask">
+            <div class="form-group">
+                <label for="title">问题标题</label>
+                <input type="text" id="title" name="title" class="form-control" required placeholder="请输入问题标题">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">问题描述</label>
+                <textarea id="description" name="description" class="form-control" required placeholder="请详细描述您的问题..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 16px;">
+                发布问题
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

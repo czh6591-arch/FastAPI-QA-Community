@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 在线问答社区{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 0 auto;">
+    <div class="card">
+        <h2 style="text-align: center; margin-bottom: 30px;">用户注册</h2>
+        
+        {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="/register">
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email" class="form-control" required placeholder="请输入邮箱">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码（至少8位）</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="请输入密码（至少8位）">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+                注册
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 20px;">
+            已有账号？<a href="/login">立即登录</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
