@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 在线问答社区{% endblock %}
+
+{% block content %}
+<div class="sort-tabs">
+    <a href="/?sort=latest" class="sort-tab {{ 'active' if sort == 'latest' else '' }}">最新问题</a>
+    <a href="/?sort=hot" class="sort-tab {{ 'active' if sort == 'hot' else '' }}">热门问题</a>
+</div>
+
+{% if questions %}
+    {% for question in questions %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="flex: 1;">
+                <h3 style="margin-bottom: 10px;">
+                    <a href="/question/{{ question.id }}" style="font-size: 20px;">{{ question.title }}</a>
+                </h3>
+                <p class="text-muted" style="margin-bottom: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ question.description }}
+                </p>
+                <div class="stats-row">
+                    <span class="stat-item text-muted">
+                        👤 {{ question.author_email }}
+                    </span>
+                    <span class="stat-item text-muted">
+                        📅 {{ question.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </span>
+                    <span class="stat-item">
+                        <span class="badge badge-info">👁 {{ question.view_count }}</span>
+                    </span>
+                    <span class="stat-item">
+                        <span class="badge badge-primary">💬 {{ question.answer_count }}</span>
+                    </span>
+                    <span class="stat-item">
+                        <span class="badge badge-warning">👍 {{ question.like_count }}</span>
+                    </span>
+                    {% if question.is_solved %}
+                    <span class="stat-item">
+                        <span class="badge badge-success">✅ 已解决</span>
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state card">
+        <h3 style="margin-bottom: 10px;">暂无问题</h3>
+        <p class="text-muted">快来成为第一个提问的人吧！</p>
+        {% if current_user %}
+        <a href="/ask" class="btn btn-primary" style="margin-top: 20px;">我要提问</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

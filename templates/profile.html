@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 - 在线问答社区{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background-color: #007bff; color: white; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold;">
+                {{ current_user.email[0].upper() }}
+            </div>
+            <div>
+                <h2 style="margin-bottom: 5px;">{{ current_user.email }}</h2>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <span class="text-muted">注册时间: {{ current_user.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="card" style="margin: 0; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div style="font-size: 36px; font-weight: bold; color: white; margin-bottom: 5px;">{{ user_info.reputation }}</div>
+                <div style="color: rgba(255,255,255,0.8);">声誉值</div>
+            </div>
+            <div class="card" style="margin: 0; text-align: center; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div style="font-size: 36px; font-weight: bold; color: white; margin-bottom: 5px;">{{ user_info.level }}</div>
+                <div style="color: rgba(255,255,255,0.8);">用户等级</div>
+            </div>
+            <div class="card" style="margin: 0; text-align: center; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div style="font-size: 36px; font-weight: bold; color: white; margin-bottom: 5px;">{{ questions|length }}</div>
+                <div style="color: rgba(255,255,255,0.8);">发布问题</div>
+            </div>
+            <div class="card" style="margin: 0; text-align: center; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div style="font-size: 36px; font-weight: bold; color: white; margin-bottom: 5px;">{{ answers|length }}</div>
+                <div style="color: rgba(255,255,255,0.8);">提交回答</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+        <div class="card">
+            <h3 style="margin-bottom: 20px; border-bottom: 2px solid #007bff; padding-bottom: 10px; display: inline-block;">
+                我的问题
+            </h3>
+            
+            {% if questions %}
+                {% for question in questions %}
+                <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h4 style="margin-bottom: 8px;">
+                                <a href="/question/{{ question.id }}">{{ question.title }}</a>
+                            </h4>
+                            <div class="stats-row">
+                                <span class="stat-item text-muted">
+                                    📅 {{ question.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                </span>
+                                <span class="stat-item">
+                                    <span class="badge badge-primary">💬 {{ question.answer_count }}</span>
+                                </span>
+                                {% if question.is_solved %}
+                                <span class="stat-item">
+                                    <span class="badge badge-success">✅ 已解决</span>
+                                </span>
+                                {% else %}
+                                <span class="stat-item">
+                                    <span class="badge badge-secondary">⏳ 待解决</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="padding: 20px;">
+                    <p class="text-muted">您还没有发布过问题</p>
+                    <a href="/ask" class="btn btn-primary" style="margin-top: 10px;">去提问</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 20px; border-bottom: 2px solid #28a745; padding-bottom: 10px; display: inline-block;">
+                我的回答
+            </h3>
+            
+            {% if answers %}
+                {% for answer in answers %}
+                <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h4 style="margin-bottom: 8px;">
+                                <a href="/question/{{ answer.question_id }}">{{ answer.question_title }}</a>
+                            </h4>
+                            <p class="text-muted" style="margin-bottom: 8px;">
+                                {{ answer.content }}
+                            </p>
+                            <div class="stats-row">
+                                <span class="stat-item text-muted">
+                                    📅 {{ answer.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                </span>
+                                <span class="stat-item">
+                                    <span class="badge badge-warning">👍 {{ answer.like_count }}</span>
+                                </span>
+                                {% if answer.is_accepted %}
+                                <span class="stat-item">
+                                    <span class="badge badge-success">✅ 已采纳</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="padding: 20px;">
+                    <p class="text-muted">您还没有提交过回答</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
