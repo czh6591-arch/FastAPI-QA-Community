@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
 from typing import Optional, List
 from datetime import timedelta
+from pydantic import ValidationError
 import models
 import schemas
 import auth
@@ -75,12 +76,26 @@ async def register(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
-    try:
-        user_create = schemas.UserCreate(email=email, password=password)
-    except ValueError as e:
+    if len(password) < 8:
         return templates.TemplateResponse(
             "register.html",
-            {"request": request, "error": str(e)}
+            {"request": request, "error": "密码长度不能少于8位"}
+        )
+    
+    password_bytes = password.encode('utf-8')
+    if len(password_bytes) > 72:
+        return templates.TemplateResponse(
+            "register.html",
+            {"request": request, "error": "密码太长，请使用不超过72字节的密码（约24个中文字符或72个英文字符）"}
+        )
+    
+    try:
+        user_create = schemas.UserCreate(email=email, password=password)
+    except ValidationError as e:
+        error_msg = e.errors()[0].get('msg', '输入验证失败') if e.errors() else '输入验证失败'
+        return templates.TemplateResponse(
+            "register.html",
+            {"request": request, "error": error_msg}
         )
     
     if auth.get_user_by_email(db, email):
@@ -146,10 +161,11 @@ async def ask_question(
 ):
     try:
         question_create = schemas.QuestionCreate(title=title, description=description)
-    except ValueError as e:
+    except ValidationError as e:
+        error_msg = e.errors()[0].get('msg', '输入验证失败') if e.errors() else '输入验证失败'
         return templates.TemplateResponse(
             "ask.html",
-            {"request": request, "current_user": current_user, "error": str(e)}
+            {"request": request, "current_user": current_user, "error": error_msg}
         )
     
     db_question = models.Question(
