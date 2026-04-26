@@ -15,6 +15,8 @@ class UserCreate(UserBase):
     def password_length(cls, v: str) -> str:
         if len(v) < 8:
             raise ValueError('密码长度不能少于8位')
+        if len(v) > 64:
+            raise ValueError('密码长度不能超过64位')
         return v
 
 
