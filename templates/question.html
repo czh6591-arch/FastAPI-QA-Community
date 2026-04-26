@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ question.title }} - 在线问答社区{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div class="card">
+        <h1 style="font-size: 28px; margin-bottom: 20px;">{{ question.title }}</h1>
+        
+        <div class="stats-row" style="margin-bottom: 20px;">
+            <span class="stat-item text-muted">
+                👤 {{ question.author_email }}
+            </span>
+            <span class="stat-item text-muted">
+                📅 {{ question.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </span>
+            <span class="stat-item">
+                <span class="badge badge-info">👁 {{ question.view_count }} 浏览</span>
+            </span>
+            <span class="stat-item">
+                <span class="badge badge-primary">💬 {{ question.answer_count }} 回答</span>
+            </span>
+            {% if question.is_solved %}
+            <span class="stat-item">
+                <span class="accepted-badge">✅ 已解决</span>
+            </span>
+            {% endif %}
+        </div>
+        
+        <div style="border-top: 1px solid #eee; padding-top: 20px;">
+            <p style="white-space: pre-wrap; line-height: 1.8;">{{ question.description }}</p>
+        </div>
+    </div>
+
+    <h3 style="margin: 30px 0 20px;">回答 ({{ question.answer_count }})</h3>
+
+    {% if current_user and not question.is_solved %}
+    <div class="card">
+        <h4 style="margin-bottom: 15px;">发表您的回答</h4>
+        <form method="POST" action="/question/{{ question.id }}/answer">
+            <div class="form-group">
+                <textarea name="content" class="form-control" required placeholder="请输入您的回答..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">提交回答</button>
+        </form>
+    </div>
+    {% elif question.is_solved %}
+    <div class="card">
+        <div class="alert alert-danger" style="margin: 0;">
+            该问题已解决，无法再添加新回答。
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <p class="text-muted" style="margin: 0;">
+            <a href="/login">登录</a> 后才能发表回答
+        </p>
+    </div>
+    {% endif %}
+
+    {% if answers %}
+        {% for answer in answers %}
+        <div class="card" style="border-left: {{ '4px solid #28a745' if answer.is_accepted else 'none' }}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="user-avatar">{{ answer.author_email[0].upper() }}</div>
+                    <div>
+                        <div style="font-weight: 500;">{{ answer.author_email }}</div>
+                        <div class="text-muted" style="font-size: 12px;">{{ answer.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                </div>
+                {% if answer.is_accepted %}
+                <span class="accepted-badge">✅ 已采纳</span>
+                {% endif %}
+            </div>
+            
+            <p style="white-space: pre-wrap; line-height: 1.8; margin-bottom: 15px;">{{ answer.content }}</p>
+            
+            <div class="answer-actions">
+                {% if current_user %}
+                    <form method="POST" action="/answer/{{ answer.id }}/like">
+                        <button type="submit" class="like-btn {{ 'liked' if answer.id in liked_answers else '' }}" 
+                            {% if current_user.id == answer.author_id or answer.id in liked_answers %}disabled{% endif %}>
+                            👍 {{ answer.like_count }}
+                        </button>
+                    </form>
+                {% else %}
+                    <button type="button" class="like-btn" disabled>
+                        👍 {{ answer.like_count }}
+                    </button>
+                {% endif %}
+                
+                {% if is_owner and not question.is_solved and not answer.is_accepted %}
+                <form method="POST" action="/answer/{{ answer.id }}/accept">
+                    <button type="submit" class="btn btn-success">采纳答案</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card empty-state">
+            <h3 style="margin-bottom: 10px;">暂无回答</h3>
+            <p class="text-muted">成为第一个回答这个问题的人吧！</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
